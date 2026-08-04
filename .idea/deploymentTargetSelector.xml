@@ -4,6 +4,7 @@
     <selectionStates>
       <SelectionState runConfigName="Zwift_Treadmill_Companion">
         <option name="selectionMode" value="DROPDOWN" />
+        <DialogSelection />
       </SelectionState>
     </selectionStates>
   </component>

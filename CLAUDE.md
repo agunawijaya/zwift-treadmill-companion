@@ -126,6 +126,29 @@ the simplicity is intentional for a single-screen app.
 - Two AdMob unit IDs are present in `MainScreen.kt`; the **test** ID is commented out and
   the **production** ID is live.
 
+## Working rules for security-sensitive workflows
+
+Setiap workflow yang menyentuh literal secret (AdMob ID, API key,
+credential, apapun yang seharusnya tidak pernah persist di plaintext)
+harus mengikuti ini, tanpa kecuali:
+
+1. **Literal secret dilarang jadi variabel di script yang akan disimpan.**
+   Kalau script leak-check butuh nilai target, baca dari env var atau
+   dari file yang hanya hidup selama sesi (`$env:TEMP` dan `$env:USERPROFILE`
+   OK, working directory sesi tidak).
+2. **Log tidak boleh echo literal secret.** Ganti dengan hash pendek atau
+   token generik ("target tidak ditemukan" / "target ditemukan di N lokasi").
+3. **Step terakhir workflow menghapus scaffolding-nya sendiri.** Termasuk:
+   script, log, backup pre-scrub, arsip ZIP source. Kalau workflow gagal
+   di tengah dan scaffolding disimpan untuk debug, itu keputusan sadar
+   dan harus dicatat di DECISIONS.md dengan tanggal ekspirasi.
+4. **Definisi "workflow selesai" bukan "repo bersih"** tetapi
+   "tidak ada salinan literal di mana pun yang tersentuh workflow — repo
+   maupun filesystem lokal — kecuali di brankas yang memang tempatnya
+   (AdMob Console, `secrets.properties`, keystore backup folder)."
+
+Referensi kejadian: 2026-08-07, DECISIONS.md.
+
 ## Known issues / handover notes
 
 1. **Release signing is the debug key.** `app/build.gradle.kts` sets
